@@ -1,64 +1,80 @@
-# Getting Started with Create React App
+# AI Resume Analyser
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Upload a PDF or DOCX resume and get an instant AI-powered analysis: skills extraction, job matching, ATS compatibility score, strengths/weaknesses, and personalised improvement suggestions — in multiple languages.
 
-## Available Scripts
+## What it does
 
-In the project directory, you can run:
+- Extracts skills, experience, education, projects, and contact info from any resume
+- Matches the candidate against relevant job roles with percentage scores
+- Scores ATS (Applicant Tracking System) compatibility
+- Detects career field automatically (Software & IT, Engineering, Finance, etc.)
+- Generates personalised improvement suggestions
+- Supports multilingual resumes (EN, DE, ES, FR, IT, PT, ZH, JA)
+- Optional LLM-powered analysis for higher accuracy when API key is configured
 
-### `npm start`
+## Stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React + TypeScript (Create React App) |
+| Backend | Python FastAPI |
+| AI | Google Gemini (optional, falls back to rule-based) |
+| Parsing | PyPDF2, python-docx |
+| Language Detection | langdetect |
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## Quick Start
 
-### `npm test`
+### Backend
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```bash
+cd backend
+pip install -r requirements.txt
+# Optional: add GEMINI_API_KEY to .env for LLM-enhanced analysis
+uvicorn main:app --reload --port 8000
+```
 
-### `npm run build`
+### Frontend
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Deployment
-
-### Local Development
 ```bash
 cd frontend
 npm install
 npm start
+# Opens at http://localhost:3000
 ```
-Open [http://localhost:3000](http://localhost:3000)
 
-### Vercel Deployment
-1. Push to GitHub
-2. Connect to Vercel
-3. Set `REACT_APP_API_URL` environment variable
-4. Deploy
+## Environment Variables
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed instructions.
+```
+# backend/.env
+GEMINI_API_KEY=your_key_here   # Optional — enables LLM analysis
+```
 
-## Learn More
+```
+# frontend/.env
+REACT_APP_API_URL=http://localhost:8000
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## API
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/analyse-resume` | Upload and analyse a resume file |
+| GET | `/health` | Health check |
+
+## Key Features
+
+- **Skill extraction** — 8 career field categories, 200+ keywords, multilingual patterns
+- **ATS scoring** — keyword density, format analysis, parsing issue detection
+- **Job matching** — matches against common roles with missing skill gaps
+- **No fabrication** — returns empty arrays rather than invented data when sections are absent
+- **LLM fallback** — rule-based analysis works without any API key
+
+## Deployment
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for Vercel (frontend) and Render (backend) instructions.
+
+## Limitations
+
+- PDF text extraction quality depends on the PDF structure (scanned PDFs are not supported)
+- LLM analysis requires a valid Gemini API key
+- Job matching uses a fixed role database, not live job postings
